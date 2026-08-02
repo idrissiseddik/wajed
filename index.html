@@ -51,8 +51,8 @@
             flex-direction: column;
             height: 100vh;
             overflow: hidden;
-            /* Réduit pour éviter le chevauchement */
-            padding-bottom: calc(var(--nav-height) - 10px); 
+            /* Espace suffisant pour éviter le chevauchement avec le footer */
+            padding-bottom: calc(var(--nav-height) + 15px);
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
@@ -126,11 +126,11 @@
             flex: 1;
             overflow-y: auto;
             overflow-x: hidden;
-            padding: 1rem 1rem 0.5rem 1rem; /* Réduit le padding bottom */
+            padding: 1rem 1rem 1.5rem 1rem;
             -webkit-overflow-scrolling: touch;
             transition: background-color 0.3s ease;
-            /* Ajout d'une marge en bas pour le footer */
-            margin-bottom: 0; 
+            /* Marge interne supplémentaire en bas pour éviter le chevauchement */
+            margin-bottom: 0;
         }
         .main-content::-webkit-scrollbar {
             width: 4px;
@@ -155,9 +155,10 @@
             display: flex;
             flex-direction: column;
             transition: background-color 0.3s ease, border-color 0.3s ease;
-            /* Hauteur dynamique basée sur le contenu */
-            height: var(--nav-height); 
+            height: var(--nav-height);
             justify-content: space-between;
+            /* Ajout d'une ombre pour mieux délimiter le footer */
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
         }
         .bottom-nav .nav-items {
             display: flex;
@@ -223,9 +224,9 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 70vh; /* Réduit pour éviter les débordements */
+            min-height: 70vh;
             text-align: center;
-            padding: 0.5rem;
+            padding: 0.5rem 0.5rem 1rem 0.5rem;
         }
         
         .landing-page .logo-container {
@@ -372,7 +373,10 @@
         }
 
         /* Posts */
-        #postsSection { display: none; padding-bottom: 0.5rem; }
+        #postsSection { 
+            display: none; 
+            padding-bottom: 1rem;
+        }
         .filter-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -633,7 +637,7 @@
             color: var(--text-muted) !important;
         }
 
-        /* Media Queries pour les petits écrans */
+        /* ===== MEDIA QUERIES ===== */
         @media (max-width: 380px) {
             .landing-page .features { grid-template-columns: 1fr 1fr; }
             .landing-page .feature-item:last-child { grid-column: span 2; }
@@ -653,7 +657,26 @@
                 height: 28px;
                 font-size: 0.8rem;
             }
+            
+            /* Ajustement de l'espace pour les très petits écrans */
+            body {
+                padding-bottom: calc(var(--nav-height) + 20px);
+            }
+            .main-content {
+                padding: 0.8rem 0.8rem 1.5rem 0.8rem;
+            }
         }
+
+        @media (max-width: 480px) {
+            /* Plus d'espace en bas pour les mobiles */
+            body {
+                padding-bottom: calc(var(--nav-height) + 20px);
+            }
+            .main-content {
+                padding: 0.8rem 0.8rem 2rem 0.8rem;
+            }
+        }
+
         @media (min-width: 768px) {
             .post-img-wrapper { height: 250px; }
             .landing-page h1 { font-size: 3rem; }
@@ -665,7 +688,7 @@
                 font-size: 5.5rem;
             }
         }
-        /* Ajustement pour les très grands écrans */
+
         @media (min-height: 800px) {
             .landing-page {
                 min-height: 65vh;
