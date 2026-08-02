@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wajed - Objets Perdus & Trouvés au Maroc</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* ===== VARIABLES ===== */
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --border-color: #30363d;
+            --text-color: #c9d1d9;
+            --text-muted: #8b949e;
+            --accent-lost: #f85149;
+            --accent-found: #238636;
+            --nav-height: 90px;
+            --header-height: 60px;
+            --input-bg: #161b22;
+            --hover-bg: #1c2333;
+            --shadow-color: rgba(0,0,0,0.3);
+            --badge-bg: #21262d;
+        }
+
+        /* ===== MODE CLAIR ===== */
+        [data-theme="light"] {
+            --bg-color: #f0f6fc;
+            --card-bg: #ffffff;
+            --border-color: #d0d7de;
+            --text-color: #1f2328;
+            --text-muted: #656d76;
+            --input-bg: #f6f8fa;
+            --hover-bg: #f3f6fa;
+            --shadow-color: rgba(0,0,0,0.1);
+            --badge-bg: #f6f8fa;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            padding-bottom: var(--nav-height);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .app-header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .app-header .brand {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--text-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s ease;
+        }
+        .app-header .brand i {
+            color: #58a6ff;
+            font-size: 1.5rem;
+        }
+        .app-header .header-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .app-header .header-actions .btn {
+            padding: 0.3rem 0.6rem;
+            font-size: 0.8rem;
+        }
+        
+        /* Bouton de changement de thème */
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            padding: 0;
+        }
+        .theme-toggle:hover {
+            background: var(--hover-bg);
+            border-color: #58a6ff;
+            transform: scale(1.05);
+        }
+        .theme-toggle i {
+            transition: transform 0.5s ease;
+        }
+        .theme-toggle:hover i {
+            transform: rotate(30deg);
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 1rem;
+            padding-bottom: 0.5rem;
+            -webkit-overflow-scrolling: touch;
+            transition: background-color 0.3s ease;
+        }
+        .main-content::-webkit-scrollbar {
+            width: 4px;
+        }
+        .main-content::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        .main-content::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            z-index: 1000;
+            padding: 0.3rem 0.5rem 0.2rem;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .bottom-nav .nav-items {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0.2rem 0;
+        }
+        .bottom-nav .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.6rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            background: none;
+            cursor: pointer;
+            flex: 1;
+            max-width: 80px;
+            position: relative;
+        }
+        .bottom-nav .nav-item i {
+            font-size: 1.3rem;
+            margin-bottom: 0.1rem;
+            transition: all 0.3s ease;
+        }
+        .bottom-nav .nav-item span {
+            font-weight: 500;
+            font-size: 0.55rem;
+        }
+        .bottom-nav .nav-item.active {
+            color: #58a6ff;
+        }
+        .bottom-nav .nav-item.active i {
+            color: #58a6ff;
+            transform: scale(1.1);
+        }
+        .bottom-nav .footer-credit {
+            text-align: center;
+            padding: 0.2rem 0 0.15rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            transition: border-color 0.3s ease, color 0.3s ease;
+        }
+        .bottom-nav .footer-credit .developer {
+            color: #58a6ff;
+            font-weight: 600;
+        }
+        .bottom-nav .footer-credit i {
+            color: #f85149;
+            font-size: 0.5rem;
+            margin: 0 0.2rem;
+        }
+
+        /* Landing Page */
+        .landing-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 75vh;
+            text-align: center;
+            padding: 1rem 0.5rem;
+        }
+        
+        .landing-page .logo-container {
+            margin-bottom: 1.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+        .landing-page .logo-container .circle-wrapper {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 40px var(--shadow-color);
+            transition: all 0.3s ease;
+            margin: 0 auto;
+        }
+        .landing-page .logo-container .circle-wrapper:hover {
+            transform: scale(1.05);
+            border-color: #58a6ff;
+            box-shadow: 0 0 60px rgba(88, 166, 255, 0.25);
+        }
+        .landing-page .logo-container .circle-wrapper i {
+            font-size: 4.5rem;
+            color: #58a6ff;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .landing-page h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #58a6ff, #238636);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.3rem;
+        }
+        .landing-page .subtitle {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            transition: color 0.3s ease;
+        }
+        
+        .landing-page .description-bilingual {
+            max-width: 100%;
+            margin: 0 auto 1.5rem;
+            color: var(--text-color);
+            line-height: 1.8;
+            font-size: 0.95rem;
+            padding: 0 0.5rem;
+            transition: color 0.3s ease;
+        }
+        .landing-page .description-bilingual .fr-text {
+            text-align: justify;
+            margin-bottom: 0.5rem;
+        }
+        .landing-page .description-bilingual .ar-text {
+            text-align: justify;
+            direction: rtl;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+        .landing-page .description-bilingual strong {
+            color: #58a6ff;
+        }
+        .landing-page .description-bilingual .separator {
+            color: var(--border-color);
+            margin: 0.5rem auto;
+            display: block;
+            width: 50%;
+            border: none;
+            border-top: 1px solid var(--border-color);
+            transition: border-color 0.3s ease;
+        }
+        .landing-page .description-bilingual .highlight-lost {
+            color: #f85149;
+        }
+        .landing-page .description-bilingual .highlight-found {
+            color: #238636;
+        }
+
+        .landing-page .features {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5rem;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 2rem;
+        }
+        .landing-page .feature-item {
+            background: var(--card-bg);
+            padding: 0.8rem 0.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .landing-page .feature-item:hover {
+            border-color: #58a6ff;
+            transform: translateY(-3px);
+        }
+        .landing-page .feature-item i {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+        .landing-page .feature-item .feature-lost i { color: #f85149; }
+        .landing-page .feature-item .feature-found i { color: #238636; }
+        .landing-page .feature-item .feature-city i { color: #58a6ff; }
+        .landing-page .feature-item span {
+            font-weight: 600;
+            font-size: 0.7rem;
+            display: block;
+        }
+        .landing-page .btn-primary {
+            background: linear-gradient(135deg, #238636, #2ea043);
+            border: none;
+            padding: 0.7rem 2.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            width: 100%;
+            max-width: 300px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(35, 134, 54, 0.3);
+        }
+        .landing-page .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(35, 134, 54, 0.5);
+        }
+        .landing-page .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        /* Posts */
+        #postsSection { display: none; padding-bottom: 0.5rem; }
+        .filter-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .filter-row .form-select {
+            font-size: 0.85rem;
+            padding: 0.4rem 0.6rem;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            border-color: var(--border-color);
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+        .filter-row .form-select:focus {
+            border-color: #58a6ff;
+            box-shadow: 0 0 0 0.2rem rgba(88, 166, 255, 0.25);
+        }
+        .filter-row .form-select option {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Gestion des images */
+        .post-img-wrapper {
+            width: 100%;
+            height: 200px;
+            background-color: var(--badge-bg);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: background-color 0.3s ease;
+        }
+        .post-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .post-img-wrapper .no-img-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            background-color: var(--badge-bg);
+            transition: color 0.3s ease, background-color 0.3s ease;
+        }
+        .post-img-wrapper .no-img-placeholder i {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--border-color);
+            transition: color 0.3s ease;
+        }
+        .post-img-wrapper .img-loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #58a6ff;
+            font-size: 1.5rem;
+            z-index: 2;
+        }
+        .post-img-wrapper img.loading {
+            opacity: 0;
+        }
+        .post-img-wrapper img.loaded {
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .card-body {
+            padding: 0.8rem;
+        }
+        
+        .card-body-rtl {
+            direction: rtl;
+            text-align: right;
+        }
+        .card-body-ltr {
+            direction: ltr;
+            text-align: left;
+        }
+        
+        .card-body .badge {
+            font-size: 0.7rem;
+            padding: 0.3rem 0.6rem;
+        }
+        .card-body .card-title {
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+            word-wrap: break-word;
+        }
+        .card-body .card-text {
+            font-size: 0.85rem;
+            word-wrap: break-word;
+            line-height: 1.6;
+            text-align: justify;
+        }
+        .card-body .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+        }
+        
+        .card-body-rtl .action-buttons .btn i {
+            margin-left: 0.3rem;
+            margin-right: 0;
+        }
+        .card-body-ltr .action-buttons .btn i {
+            margin-right: 0.3rem;
+            margin-left: 0;
+        }
+        
+        .card-body-rtl .badge {
+            margin-left: 0.5rem;
+            margin-right: 0;
+        }
+        .card-body-ltr .badge {
+            margin-right: 0.5rem;
+            margin-left: 0;
+        }
+        
+        .badge-lost { background-color: var(--accent-lost); }
+        .badge-found { background-color: var(--accent-found); }
+
+        .text-rtl {
+            direction: rtl;
+            text-align: justify;
+        }
+        .text-ltr {
+            direction: ltr;
+            text-align: justify;
+        }
+
+        /* Fullscreen modal */
+        .fullscreen-modal .swal2-popup {
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+            border-radius: 0 !important;
+            margin: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            background-color: var(--bg-color) !important;
+            transition: background-color 0.3s ease !important;
+        }
+        .fullscreen-modal .swal2-title {
+            padding: 0.8rem 1rem !important;
+            margin: 0 !important;
+            border-bottom: 1px solid var(--border-color) !important;
+            flex-shrink: 0;
+            font-size: 1.2rem !important;
+            background-color: var(--bg-color) !important;
+            color: var(--text-color) !important;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
+        }
+        .fullscreen-modal .swal2-html-container {
+            flex: 1 !important;
+            overflow-y: auto !important;
+            padding: 1rem !important;
+            margin: 0 !important;
+            color: var(--text-color) !important;
+            transition: color 0.3s ease !important;
+        }
+        .fullscreen-modal .swal2-actions {
+            padding: 0.8rem 1rem !important;
+            margin: 0 !important;
+            border-top: 1px solid var(--border-color) !important;
+            flex-shrink: 0;
+            display: flex !important;
+            gap: 0.8rem !important;
+            background-color: var(--bg-color) !important;
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
+            transition: background-color 0.3s ease, border-color 0.3s ease !important;
+        }
+        .fullscreen-modal .swal2-actions .swal2-confirm {
+            background-color: #238636 !important;
+            border-radius: 8px !important;
+            padding: 0.6rem 1.5rem !important;
+            font-weight: 600 !important;
+            flex: 1 !important;
+            border: none !important;
+            font-size: 0.95rem !important;
+        }
+        .fullscreen-modal .swal2-actions .swal2-cancel {
+            background-color: #f85149 !important;
+            border-radius: 8px !important;
+            padding: 0.6rem 1.5rem !important;
+            font-weight: 600 !important;
+            flex: 1 !important;
+            border: none !important;
+            font-size: 0.95rem !important;
+        }
+        .fullscreen-modal .form-control,
+        .fullscreen-modal .form-select {
+            background-color: var(--input-bg) !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-color) !important;
+            padding: 0.5rem 0.7rem !important;
+            font-size: 0.9rem !important;
+            text-align: inherit;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
+        }
+        .fullscreen-modal .form-control:focus,
+        .fullscreen-modal .form-select:focus {
+            border-color: #58a6ff !important;
+            box-shadow: 0 0 0 0.2rem rgba(88, 166, 255, 0.25) !important;
+        }
+        .fullscreen-modal .swal2-input-label {
+            color: #58a6ff !important;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 3px;
+            font-size: 0.85rem;
+        }
+        .fullscreen-modal .form-group {
+            margin-bottom: 1rem;
+        }
+        .fullscreen-modal textarea.form-control {
+            min-height: 60px;
+            resize: vertical;
+        }
+        .loading-spinner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 0;
+        }
+        .loading-spinner .spinner-border {
+            width: 2rem;
+            height: 2rem;
+            color: #58a6ff !important;
+        }
+        .loading-spinner .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        @media (max-width: 380px) {
+            .landing-page .features { grid-template-columns: 1fr 1fr; }
+            .landing-page .feature-item:last-child { grid-column: span 2; }
+            .bottom-nav .nav-item { max-width: 60px; }
+            .bottom-nav .nav-item i { font-size: 1.1rem; }
+            .bottom-nav .nav-item span { font-size: 0.5rem; }
+            .post-img-wrapper { height: 150px; }
+            .landing-page .logo-container .circle-wrapper {
+                width: 100px;
+                height: 100px;
+            }
+            .landing-page .logo-container .circle-wrapper i {
+                font-size: 3.5rem;
+            }
+            .theme-toggle {
+                width: 28px;
+                height: 28px;
+                font-size: 0.8rem;
+            }
+        }
+        @media (min-width: 768px) {
+            .post-img-wrapper { height: 250px; }
+            .landing-page h1 { font-size: 3rem; }
+            .landing-page .logo-container .circle-wrapper {
+                width: 160px;
+                height: 160px;
+            }
+            .landing-page .logo-container .circle-wrapper i {
+                font-size: 5.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="app-header">
+        <a href="#" class="brand" id="brandLink" onclick="showLandingPage()">
+            <i class="fa-solid fa-radar"></i>
+            <span>Wajed</span>
+        </a>
+        <div class="header-actions">
+            <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Changer de thème / تغيير السمة">
+                <i class="fa-solid fa-moon" id="themeIcon"></i>
+            </button>
+            <button class="btn btn-outline-info btn-sm" onclick="openAddModal()">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="openAdminLogin()">
+                <i class="fa-solid fa-lock"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Landing Page -->
+        <div id="landingPage" class="landing-page">
+            <div class="logo-container">
+                <div class="circle-wrapper">
+                    <i class="fa-solid fa-handshake"></i>
+                </div>
+            </div>
+            <h1>Wajed Maroc</h1>
+            <p class="subtitle">Objets perdus &amp; trouvés / الأغراض المفقودة والموجودة</p>
+            
+            <div class="description-bilingual">
+                <div class="fr-text">
+                    <i class="fa-solid fa-handshake me-1" style="color:#58a6ff;"></i>
+                    <strong>Wajed</strong> met en relation les personnes qui ont 
+                    <span class="highlight-lost">perdu</span> un objet et celles qui en ont 
+                    <span class="highlight-found">trouvé</span> un au Maroc.
+                </div>
+                <hr class="separator">
+                <div class="ar-text">
+                    <i class="fa-solid fa-handshake me-1" style="color:#58a6ff;"></i>
+                    <strong>Wajed</strong> يربط بين الأشخاص الذين 
+                    <span class="highlight-lost">فقدوا</span> غرضًا وأولئك الذين 
+                    <span class="highlight-found">وجدوا</span> غرضًا في المغرب.
+                </div>
+            </div>
+            
+            <div class="features">
+                <div class="feature-item">
+                    <i class="fa-solid fa-triangle-exclamation feature-lost"></i>
+                    <span>Perdu / مفقود</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fa-solid fa-circle-check feature-found"></i>
+                    <span>Trouvé / موجود</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fa-solid fa-location-dot feature-city"></i>
+                    <span>Villes / المدن</span>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="showPostsSection()">
+                <i class="fa-solid fa-eye me-2"></i> Voir les annonces / عرض الإعلانات
+            </button>
+        </div>
+
+        <!-- Posts Section -->
+        <div id="postsSection">
+            <div class="filter-row">
+                <select id="filterType" class="form-select" onchange="filterPosts()">
+                    <option value="">Tous types / جميع الأنواع</option>
+                    <option value="lost">Perdu / مفقود</option>
+                    <option value="found">Trouvé / موجود</option>
+                </select>
+                <select id="filterCity" class="form-select" onchange="filterPosts()">
+                    <option value="">Toutes villes / جميع المدن</option>
+                </select>
+            </div>
+            <div id="postsContainer" class="row g-2">
+                <div class="col-12">
+                    <div class="loading-spinner">
+                        <div class="spinner-border" role="status"></div>
+                        <p class="mt-2 text-muted small">Chargement... / جاري التحميل...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="nav-items">
+            <button class="nav-item active" id="navHome" onclick="showLandingPage()">
+                <i class="fa-solid fa-house"></i>
+                <span>Accueil / الرئيسية</span>
+            </button>
+            <button class="nav-item" id="navPosts" onclick="showPostsSection()">
+                <i class="fa-solid fa-list"></i>
+                <span>Annonces / الإعلانات</span>
+            </button>
+            <button class="nav-item" id="navAdd" onclick="openAddModal()">
+                <i class="fa-solid fa-plus-circle" style="color:#238636;"></i>
+                <span>Publier / نشر</span>
+            </button>
+            <button class="nav-item" id="navAdmin" onclick="openAdminLogin()">
+                <i class="fa-solid fa-user-shield"></i>
+                <span>Admin / مدير</span>
+            </button>
+        </div>
+        <div class="footer-credit">
+            <i class="fa-solid fa-code"></i>
+            Développé Par : <span class="developer">M.Seddik ELidrissi</span>
+            <i class="fa-solid fa-heart"></i>
+        </div>
+    </nav>
+
+    <!-- JavaScript -->
+    <script>
+        // ===== CONFIGURATION =====
+        const API_URL = "https://script.google.com/macros/s/AKfycbx_Sgr_teM7RXjGXMDg3wWh-XRn4yUuKtP6bH-bN5kX1wz26f3Uz1SK2lxgP8knhtPm/exec";
+        
+        let allPosts = [];
+        let isPostsVisible = false;
+        let isAdminMode = false;
+        let currentTheme = 'dark';
+
+        const moroccanCities = [
+            "Agadir", "Al Hoceima", "Azilal", "Beni Mellal", "Berkane", "Berrechid",
+            "Casablanca", "Chefchaouen", "Dakhla", "El Jadida", "Errachidia", "Essaouira",
+            "Fes", "Guelmim", "Ifrane", "Kenitra", "Khemisset", "Khouribga", "Laayoune",
+            "Larache", "Marrakech", "Meknes", "Mohammedia", "Nador", "Ouarzazate",
+            "Oujda", "Rabat", "Safi", "Sale", "Settat", "Tanger", "Taroudant",
+            "Taza", "Témara", "Tetouan", "Tiznit", "Zagora"
+        ];
+
+        // ===== GESTION DU THÈME =====
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            
+            if (currentTheme === 'dark') {
+                html.setAttribute('data-theme', 'light');
+                currentTheme = 'light';
+                icon.className = 'fa-solid fa-sun';
+                icon.style.color = '#f0c040';
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.removeAttribute('data-theme');
+                currentTheme = 'dark';
+                icon.className = 'fa-solid fa-moon';
+                icon.style.color = '';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const icon = document.getElementById('themeIcon');
+            
+            if (savedTheme === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                currentTheme = 'light';
+                icon.className = 'fa-solid fa-sun';
+                icon.style.color = '#f0c040';
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                currentTheme = 'dark';
+                icon.className = 'fa-solid fa-moon';
+                icon.style.color = '';
+            }
+        }
+
+        // ===== DÉTECTION DE LA LANGUE =====
+        function detectLanguage(text) {
+            if (!text) return 'ltr';
+            
+            const arabicRegex = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+            const arabicCount = (text.match(arabicRegex) || []).length;
+            const totalLength = text.replace(/\s/g, '').length;
+            
+            if (totalLength > 0 && (arabicCount / totalLength) > 0.3) {
+                return 'rtl';
+            }
+            
+            return 'ltr';
+        }
+
+        // ===== INIT =====
+        window.onload = function() {
+            loadTheme();
+            populateCityDropdowns();
+            showLandingPage();
+        };
+
+        // ===== NAVIGATION =====
+        function showLandingPage() {
+            document.getElementById('landingPage').style.display = 'flex';
+            document.getElementById('postsSection').style.display = 'none';
+            isPostsVisible = false;
+            updateNavActive('navHome');
+            document.getElementById('mainContent').scrollTop = 0;
+        }
+
+        function showPostsSection() {
+            document.getElementById('landingPage').style.display = 'none';
+            document.getElementById('postsSection').style.display = 'block';
+            isPostsVisible = true;
+            updateNavActive('navPosts');
+            if (allPosts.length === 0) {
+                fetchPosts();
+            } else {
+                displayPosts(allPosts);
+            }
+        }
+
+        function updateNavActive(activeId) {
+            document.querySelectorAll('.bottom-nav .nav-item').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(activeId).classList.add('active');
+        }
+
+        // ===== CITY DROPDOWN =====
+        function populateCityDropdowns() {
+            const filterCity = document.getElementById('filterCity');
+            moroccanCities.sort().forEach(city => {
+                let opt = document.createElement('option');
+                opt.value = city;
+                opt.textContent = city;
+                filterCity.appendChild(opt);
+            });
+        }
+
+        // ===== CONVERTIR URL GOOGLE DRIVE EN URL DIRECTE =====
+        function convertDriveUrl(url) {
+            if (!url) return null;
+            
+            url = url.trim();
+            
+            if (url.includes('drive.google.com')) {
+                let fileId = null;
+                
+                const match1 = url.match(/\/file\/d\/([^\/]+)/);
+                if (match1) {
+                    fileId = match1[1];
+                }
+                
+                const match2 = url.match(/id=([^&]+)/);
+                if (match2) {
+                    fileId = match2[1];
+                }
+                
+                const match3 = url.match(/\/d\/([^\/]+)/);
+                if (match3) {
+                    fileId = match3[1];
+                }
+                
+                if (fileId) {
+                    return `https://drive.google.com/uc?export=view&id=${fileId}`;
+                }
+            }
+            
+            return url;
+        }
+
+        // ===== FETCH POSTS =====
+        function fetchPosts() {
+            const container = document.getElementById('postsContainer');
+            container.innerHTML = `
+                <div class="col-12">
+                    <div class="loading-spinner">
+                        <div class="spinner-border" role="status"></div>
+                        <p class="mt-2 text-muted small">Chargement des annonces... / جاري تحميل الإعلانات...</p>
+                    </div>
+                </div>
+            `;
+            
+            fetch(API_URL + "?action=getPosts")
+                .then(response => response.json())
+                .then(data => {
+                    allPosts = data.map(post => {
+                        if (post.image) {
+                            post.image = convertDriveUrl(post.image);
+                        }
+                        return post;
+                    });
+                    displayPosts(allPosts);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    container.innerHTML = `
+                        <div class="col-12 text-center text-danger py-4">
+                            <i class="fa-solid fa-circle-exclamation fs-2"></i>
+                            <p class="mt-2">Erreur de chargement / خطأ في التحميل</p>
+                            <button class="btn btn-outline-info btn-sm mt-2" onclick="fetchPosts()">
+                                <i class="fa-solid fa-rotate me-1"></i>Réessayer / إعادة المحاولة
+                            </button>
+                        </div>`;
+                });
+        }
+
+        // ===== DISPLAY POSTS =====
+        function displayPosts(posts, adminMode = false) {
+            const container = document.getElementById('postsContainer');
+            
+            if (!posts || posts.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center py-5 text-muted">
+                        <i class="fa-solid fa-inbox fs-1 mb-2 d-block"></i>
+                        <p>Aucune annonce trouvée / لا توجد إعلانات</p>
+                    </div>`;
+                return;
+            }
+
+            let html = '';
+            posts.forEach(post => {
+                const fullText = (post.title || '') + ' ' + (post.description || '');
+                const lang = detectLanguage(fullText);
+                const isRTL = lang === 'rtl';
+                
+                const badgeText = post.type === 'lost' ? (isRTL ? 'مفقود' : 'Perdu') : (isRTL ? 'موجود' : 'Trouvé');
+                const badgeClass = post.type === 'lost' ? 'badge-lost' : 'badge-found';
+                const phoneLabel = isRTL ? 'اتصال' : 'Appeler';
+                const whatsappLabel = isRTL ? 'واتساب' : 'WhatsApp';
+                
+                let imageHtml = '';
+                if (post.image && post.image.includes('drive.google.com')) {
+                    const imgUrl = post.image;
+                    
+                    imageHtml = `
+                        <div class="post-img-wrapper">
+                            <div class="img-loader"><i class="fa-solid fa-spinner fa-spin"></i></div>
+                            <img src="${imgUrl}" 
+                                 alt="${post.title || 'Image'}" 
+                                 loading="lazy"
+                                 class="loading"
+                                 onerror="this.style.display='none'; this.parentElement.querySelector('.img-loader').style.display='none'; this.parentElement.innerHTML='<div class=\\'no-img-placeholder\\'><i class=\\'fa-solid fa-image-slash\\'></i><span>${isRTL ? 'الصورة غير متوفرة' : 'Image non disponible'}</span></div>'"
+                                 onload="this.classList.remove('loading'); this.classList.add('loaded'); this.parentElement.querySelector('.img-loader').style.display='none'">
+                        </div>
+                    `;
+                } else {
+                    imageHtml = `
+                        <div class="post-img-wrapper">
+                            <div class="no-img-placeholder">
+                                <i class="fa-solid fa-image"></i>
+                                <span>${isRTL ? 'لا توجد صورة' : 'Pas de photo'}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                let phoneStr = String(post.phone || '');
+                let cleanPhone = phoneStr.replace(/\D/g, '');
+                if (cleanPhone.startsWith('0')) {
+                    cleanPhone = '212' + cleanPhone.substring(1);
+                }
+
+                const adminBtn = adminMode ? 
+                    `<button class="btn btn-danger btn-sm" onclick="deletePost('${post.id}')"><i class="fa-solid fa-trash"></i> ${isRTL ? 'حذف' : 'Supprimer'}</button>` : '';
+
+                html += `
+                    <div class="col-12">
+                        <div class="card mb-2">
+                            ${imageHtml}
+                            <div class="card-body card-body-${isRTL ? 'rtl' : 'ltr'}">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="badge ${badgeClass}">${badgeText}</span>
+                                    <small class="text-muted"><i class="fa-solid fa-location-dot me-1"></i>${post.city || (isRTL ? 'غير محدد' : 'Non spécifié')}</small>
+                                </div>
+                                <h6 class="card-title fw-bold mb-1">${post.title || (isRTL ? 'بدون عنوان' : 'Sans titre')}</h6>
+                                <p class="card-text text-secondary small mb-2 text-${isRTL ? 'rtl' : 'ltr'}">${post.description || ''}</p>
+                                <div class="action-buttons">
+                                    <a href="tel:${phoneStr}" class="btn btn-outline-info btn-sm">
+                                        <i class="fa-solid fa-phone"></i> ${phoneLabel}
+                                    </a>
+                                    <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(isRTL ? 'مرحبا، أتصل بك بخصوص إعلانك : ' : 'Bonjour, je vous contacte concernant votre annonce : ')}${encodeURIComponent(post.title)}" target="_blank" class="btn btn-outline-success btn-sm">
+                                        <i class="fa-brands fa-whatsapp"></i> ${whatsappLabel}
+                                    </a>
+                                </div>
+                                ${adminMode ? `<div class="mt-2 text-end">${adminBtn}</div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // ===== FILTER =====
+        function filterPosts() {
+            const type = document.getElementById('filterType').value;
+            const city = document.getElementById('filterCity').value;
+            const filtered = allPosts.filter(p => {
+                return (type === "" || p.type === type) && (city === "" || p.city === city);
+            });
+            displayPosts(filtered, isAdminMode);
+        }
+
+        // ===== ADD MODAL =====
+        function openAddModal() {
+            if (!isPostsVisible) {
+                showPostsSection();
+            }
+
+            let cityOptionsHtml = moroccanCities.map(c => `<option value="${c}">${c}</option>`).join('');
+
+            Swal.fire({
+                title: '<i class="fa-solid fa-plus-circle me-2" style="color:#58a6ff;"></i>Publier une annonce / نشر إعلان',
+                html: `
+                    <div class="form-group">
+                        <label class="swal2-input-label"><i class="fa-solid fa-tag me-1"></i>Type / النوع</label>
+                        <select id="swal-type" class="form-select">
+                            <option value="lost"><i class="fa-solid fa-circle-exclamation me-1"></i>Perdu / مفقود</option>
+                            <option value="found"><i class="fa-solid fa-circle-check me-1"></i>Trouvé / موجود</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="swal2-input-label"><i class="fa-solid fa-pen me-1"></i>Objet / الشيء</label>
+                        <input id="swal-title" class="form-control" placeholder="Ex: Clés, Portefeuille... / مثال: مفاتيح، محفظة...">
+                    </div>
+                    <div class="form-group">
+                        <label class="swal2-input-label"><i class="fa-solid fa-location-dot me-1"></i>Ville / المدينة</label>
+                        <select id="swal-city" class="form-select">${cityOptionsHtml}</select>
+                    </div>
+                    <div class="form-group">
+                        <label class="swal2-input-label"><i class="fa-solid fa-phone me-1"></i>Téléphone / رقم الهاتف</label>
+                        <input id="swal-phone" class="form-control" placeholder="0612345678" type="tel">
+                    </div>
+                    <div class="form-group">
+                        <label class="swal2-input-label"><i class="fa-solid fa-align-left me-1"></i>Description / الوصف</label>
+                        <textarea id="swal-desc" class="form-control" placeholder="Détails... / التفاصيل..." rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="swal2-input-label"><i class="fa-solid fa-image me-1"></i>Photo / صورة (اختياري)</label>
+                        <input type="file" id="swal-image" class="form-control" accept="image/*">
+                    </div>
+                `,
+                customClass: { popup: 'fullscreen-modal' },
+                background: getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim() || '#0d1117',
+                color: getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim() || '#c9d1d9',
+                confirmButtonText: '<i class="fa-solid fa-check me-1"></i>Publier / نشر',
+                cancelButtonText: '<i class="fa-solid fa-xmark me-1"></i>Annuler / إلغاء',
+                confirmButtonColor: '#238636',
+                cancelButtonColor: '#f85149',
+                showCancelButton: true,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                focusConfirm: false,
+                preConfirm: () => {
+                    const type = document.getElementById('swal-type').value;
+                    const title = document.getElementById('swal-title').value;
+                    const city = document.getElementById('swal-city').value;
+                    const phone = document.getElementById('swal-phone').value;
+                    const description = document.getElementById('swal-desc').value;
+                    const imageFile = document.getElementById('swal-image').files[0];
+
+                    if (!title || !phone || !description) {
+                        Swal.showValidationMessage('Tous les champs sont obligatoires. / جميع الحقول مطلوبة');
+                        return false;
+                    }
+
+                    return new Promise((resolve) => {
+                        if (imageFile) {
+                            const reader = new FileReader();
+                            reader.readAsDataURL(imageFile);
+                            reader.onload = () => resolve({ 
+                                type, title, city, phone, description, 
+                                image: reader.result, 
+                                imageName: imageFile.name 
+                            });
+                        } else {
+                            resolve({ type, title, city, phone, description, image: null, imageName: null });
+                        }
+                    });
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({ 
+                        title: 'Publication... / جاري النشر...', 
+                        background: getComputedStyle(document.documentElement).getPropertyValue('--card-bg').trim() || '#161b22',
+                        color: getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim() || '#c9d1d9',
+                        allowOutsideClick: false, 
+                        didOpen: () => Swal.showLoading() 
+                    });
+                    
+                    fetch(API_URL, {
+                        method: 'POST',
+                        body: JSON.stringify(result.value)
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            Swal.fire({ 
+                                title: '<i class="fa-solid fa-check-circle me-2" style="color:#238636;"></i>Succès / نجاح', 
+                                text: 'Annonce publiée ! / تم نشر الإعلان !', 
+                                icon: 'success', 
+                                background: getComputedStyle(document.documentElement).getPropertyValue('--card-bg').trim() || '#161b22',
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim() || '#c9d1d9',
+                                confirmButtonColor: '#238636'
+                            });
+                            fetchPosts();
+                        } else {
+                            Swal.fire({ 
+                                title: 'Erreur / خطأ', 
+                                text: data.message || 'Erreur lors de la publication', 
+                                icon: 'error', 
+                                background: getComputedStyle(document.documentElement).getPropertyValue('--card-bg').trim() || '#161b22',
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim() || '#c9d1d9',
+                                confirmButtonColor: '#f85149'
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        Swal.fire({ 
+                            title: 'Erreur / خطأ', 
+                            text: 'Problème de connexion au serveur', 
+                            icon: 'error', 
+                            background: getComputedStyle(document.documentElement).getPropertyValue('--card-bg').trim() || '#161b22',
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim() || '#c9d1d9',
+                            confirmButtonColor: '#f85149'
+                        });
+                    });
+                }
+            });
+        }
+
+        // ===== ADMIN LOGIN =====
+        function openAdminLogin() {
+            if (!isPostsVisible) {
+                showPostsSection();
+            }
+
+            Swal.fire({
+                title: '<i class="fa-solid fa-lock me-2" style="color:#58a6ff;"></i>Admin / مدير',
+                input: 'password',
+                inputPlaceholder: 'Mot de passe / كلمة المرور',
+                background: getComputedStyle(document.documentElement).getPropertyValue('--card-bg').trim() || '#161b22',
+                color: getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim() || '#c9d1d9',
+                confirmButtonText: '<i class="fa-solid fa-sign-in me-1"></i>Connexion / تسجيل الدخول',
+                confirmButtonColor: '#1f6feb',
+                showCancelButton: true,
+                cancelButtonText: '<i class="fa-solid fa-xmark me-1"></i>Annuler / إلغاء',
+                cancelButtonColor: '#f85149'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    if (result.value === 'Seddik') {
+                        isAdminMode = true;
+                        Swal.fire({ 
+                            title: '<i class="fa-solid fa-shield-halved me-2" style="color:#238636;"></i>Admin / مدير', 
+                            text: 'Mode administrateur activé / تم تفعيل وضع المدير', 
+                            icon: 'success', 
+                            background: getComputedStyle(document.documentElement).getPropertyValue('--card-bg').trim() || '#161b22',
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim() || '#c9d1d9',
+                            confirmButtonColor: '#238636'
+                        });
+                        displayPosts(allPosts, true);
+                    } else {
+                        Swal.fire({ 
+                            title: 'Erreur / خطأ', 
+                            text: 'Mot de passe incorrect / كلمة المرور غير صحيحة', 
+                            icon: 'error', 
+                            background: getComputedStyle(document.documentElement).getPropertyValue('--card-bg').trim() || '#161b22',
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim() || '#c9d1d9',
+                            confirmButtonColor: '#f85149'
+                        });
+                    }
+                }
+            });
+        }
+
+        // ===== DELETE POST =====
+        function deletePost(id) {
+            Swal.fire({
+                title: 'Supprimer ? / حذف؟',
+                text: "Cette action est irréversible. / هذا الإجراء غير قابل للتراجع.",
+                icon: 'warning',
+                background: getComputedStyle(document.documentElement).getPropertyValue('--card-bg').trim() || '#161b22',
+                color: getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim() || '#c9d1d9',
+                showCancelButton: true,
+                confirmButtonText: '<i class="fa-solid fa-trash me-1"></i>Oui / نعم',
+                cancelButtonText: '<i class="fa-solid fa-xmark me-1"></i>Non / لا',
+                confirmButtonColor: '#f85149',
+                cancelButtonColor: '#30363d'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({ 
+                        title: 'Suppression... / جاري الحذف...', 
+                        background: getComputedStyle(document.documentElement).getPropertyValue('--card-bg').trim() || '#161b22',
+                        color: getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim() || '#c9d1d9',
+                        allowOutsideClick: false, 
+                        didOpen: () => Swal.showLoading() 
+                    });
+                    
+                    fetch(API_URL + "?action=deletePost&id=" + id)
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.status === 'success') {
+                                Swal.fire({ 
+                                    title: '<i class="fa-solid fa-trash-can me-2" style="color:#f85149;"></i>Supprimé / تم الحذف', 
+                                    text: "Annonce supprimée. / تم حذف الإعلان.", 
+                                    icon: 'success', 
+                                    background: getComputedStyle(document.documentElement).getPropertyValue('--card-bg').trim() || '#161b22',
+                                    color: getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim() || '#c9d1d9',
+                                    confirmButtonColor: '#238636'
+                                });
+                                fetchPosts();
+                            } else {
+                                Swal.fire({ 
+                                    title: 'Erreur / خطأ', 
+                                    text: data.message || 'Échec de la suppression', 
+                                    icon: 'error', 
+                                    background: getComputedStyle(document.documentElement).getPropertyValue('--card-bg').trim() || '#161b22',
+                                    color: getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim() || '#c9d1d9',
+                                    confirmButtonColor: '#f85149'
+                                });
+                            }
+                        });
+                }
+            });
+        }
+    </script>
+</body>
+</html>
